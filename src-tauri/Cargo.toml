@@ -7,14 +7,24 @@ license.workspace = true
 authors.workspace = true
 description = "WrenKey cross-platform offline voice input desktop application"
 
+[lib]
+name = "wrenkey_app_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wrenkey-app"
+path = "src/main.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-single-instance = "2"
+tempfile.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

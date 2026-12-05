@@ -102,7 +102,7 @@ pub fn resolve_hardware_tier(requested: HardwareTier, profile: &HardwareProfile)
 fn detect_gpu_backend(cpu_brand: &str) -> (GpuBackend, Option<String>) {
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     {
-        return (GpuBackend::Metal, Some(format!("{cpu_brand} (Metal)")));
+        (GpuBackend::Metal, Some(format!("{cpu_brand} (Metal)")))
     }
 
     #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]

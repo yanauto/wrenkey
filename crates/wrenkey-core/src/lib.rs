@@ -80,8 +80,10 @@ mod tests {
 
     #[test]
     fn config_language_and_backend_resolution() {
-        let mut cfg = WrenKeyConfig::default();
-        cfg.code_switch_lock = false;
+        let mut cfg = WrenKeyConfig {
+            code_switch_lock: false,
+            ..Default::default()
+        };
         assert_eq!(cfg.effective_asr_language(), "auto");
 
         cfg.language = "en".to_string();

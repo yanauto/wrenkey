@@ -524,13 +524,8 @@ pub enum HotkeyEvent {
 pub enum WorkerRuntimeState {
     Unloaded,
     Starting,
-    Ready {
-        pid: u32,
-        memory_bytes: Option<u64>,
-    },
-    Error {
-        message: String,
-    },
+    Ready { pid: u32, memory_bytes: Option<u64> },
+    Error { message: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

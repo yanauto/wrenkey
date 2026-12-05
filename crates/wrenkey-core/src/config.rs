@@ -50,33 +50,23 @@ impl Default for HotkeyBinding {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HardwareTier {
+    #[default]
     Auto,
     Full,
     Balanced,
     Lite,
 }
 
-impl Default for HardwareTier {
-    fn default() -> Self {
-        Self::Auto
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RefinerBackendPreference {
+    #[default]
     LlamaServer,
     OllamaLoopback,
     RuleOnly,
-}
-
-impl Default for RefinerBackendPreference {
-    fn default() -> Self {
-        Self::LlamaServer
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -268,10 +258,7 @@ impl WrenKeyConfig {
             self.llm_model_path = find_model_file(
                 &models_dir,
                 hf_hub.as_deref(),
-                &[
-                    "Qwen3.5-4B-Q4_K_M.gguf",
-                    "Qwen3.5-4B-Instruct-Q4_K_M.gguf",
-                ],
+                &["Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B-Instruct-Q4_K_M.gguf"],
                 "qwen3.5-4b",
                 100_000_000,
             );

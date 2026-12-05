@@ -10,7 +10,8 @@ use crate::models::{
 
 #[async_trait]
 pub trait AsrEngine: Send + Sync {
-    async fn start_utterance(&self, options: ASRSessionOptions) -> Result<mpsc::Receiver<ASREvent>>;
+    async fn start_utterance(&self, options: ASRSessionOptions)
+        -> Result<mpsc::Receiver<ASREvent>>;
     async fn feed_audio(&self, pcm_16k_f32: &[f32]) -> Result<()>;
     async fn finish_utterance(&self) -> Result<()>;
     async fn cancel_utterance(&self);

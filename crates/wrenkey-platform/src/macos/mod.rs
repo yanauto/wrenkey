@@ -1,40 +1,16 @@
 //! macOS native backend: passive `.listenOnly` + `.tailAppendEventTap` `CGEventTap`,
 //! zero-suppression `CGEventSource` text injection, and background `AXEditObserver`
-//! with 0.25s timeout & daemon filtering (full implementation owned by `worker-platform-builder`).
+//! with 0.25s timeout & system/IME daemon filtering.
 
-use tokio::sync::broadcast;
-use wrenkey_core::{HotkeyEvent, HotkeyMonitor, Result};
+pub mod ffi;
+pub mod hotkey;
+pub mod injector;
+pub mod observer;
 
-#[derive(Debug)]
-pub struct MacOsHotkeyMonitor {
-    tx: broadcast::Sender<HotkeyEvent>,
-}
-
-impl Default for MacOsHotkeyMonitor {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl MacOsHotkeyMonitor {
-    pub fn new() -> Self {
-        let (tx, _) = broadcast::channel(32);
-        Self { tx }
-    }
-}
-
-impl HotkeyMonitor for MacOsHotkeyMonitor {
-    fn start(&self) -> Result<()> {
-        Ok(())
-    }
-
-    fn stop(&self) {}
-
-    fn subscribe(&self) -> broadcast::Receiver<HotkeyEvent> {
-        self.tx.subscribe()
-    }
-
-    fn is_active(&self) -> bool {
-        false
-    }
-}
+pub use ffi::{
+    frontmost_app_bundle_id, is_accessibility_trusted, is_input_monitoring_granted,
+    is_microphone_authorized, read_apple_fn_usage_type,
+};
+pub use hotkey::MacOsHotkeyMonitor;
+pub use injector::{MacOsInjectorTestHooks, MacOsTextInjector};
+pub use observer::{AxFocusedTarget, AxTextReadout, FocusedElementProvider, MacOsEditObserver};

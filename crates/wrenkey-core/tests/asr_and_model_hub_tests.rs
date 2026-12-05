@@ -1,20 +1,26 @@
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
+#[cfg(unix)]
 use std::time::Duration;
 
 use tempfile::TempDir;
+#[cfg(unix)]
 use wrenkey_core::asr::AsrWorkerManager;
-use wrenkey_core::config::{HardwareTier, WrenKeyConfig};
+use wrenkey_core::config::HardwareTier;
+#[cfg(unix)]
+use wrenkey_core::config::WrenKeyConfig;
 use wrenkey_core::model_hub::{
     compute_file_sha256, default_model_catalog, detect_installed_models, detect_local_model,
     download_model, recommended_models, verify_file_sha256, verify_gguf_header, GGUF_MAGIC,
     MODEL_ID_ASR_0_6B_Q8, MODEL_ID_ASR_1_7B_Q8, MODEL_ID_REFINER_4B_Q4KM,
 };
+#[cfg(unix)]
+use wrenkey_core::models::{ASREvent, ASRSessionOptions, WorkerRuntimeState};
 use wrenkey_core::models::{
-    ASREvent, ASRSessionOptions, DownloadPhase, DownloadProgress, GpuBackend, HardwareProfile,
-    ModelKind, ModelSpec, WorkerRuntimeState,
+    DownloadPhase, DownloadProgress, GpuBackend, HardwareProfile, ModelKind, ModelSpec,
 };
+#[cfg(unix)]
 use wrenkey_core::traits::AsrEngine;
 
 fn fake_profile(

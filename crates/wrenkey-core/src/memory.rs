@@ -139,11 +139,11 @@ fn probe_nvidia_gpu() -> Option<String> {
 fn has_vulkan_runtime() -> bool {
     #[cfg(target_os = "windows")]
     {
-        if let Some(sys_root) = std::env::var_os("SystemRoot") {
-            let dll = std::path::PathBuf::from(sys_root).join("System32\\vulkan-1.dll");
-            return dll.is_file();
-        }
-        false
+        std::env::var_os("SystemRoot").is_some_and(|sys_root| {
+            std::path::PathBuf::from(sys_root)
+                .join("System32\\vulkan-1.dll")
+                .is_file()
+        })
     }
     #[cfg(not(target_os = "windows"))]
     {

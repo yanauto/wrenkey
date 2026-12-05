@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
 description = "Shared cross-platform core models, config, traits, self-evolution engine, and local inference orchestration for WrenKey"
 
 [dependencies]

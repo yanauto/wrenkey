@@ -127,10 +127,7 @@ impl MacOsTextInjector {
         }
         let lower = pasteboard_type.to_ascii_lowercase();
         // Never materialize lazy file promises or opaque dynamic types during clipboard snapshots.
-        if lower.contains("promise") || lower.starts_with("dyn.") {
-            return false;
-        }
-        true
+        !(lower.contains("promise") || lower.starts_with("dyn."))
     }
 
     /// Detects whether an active CJK Input Method (e.g. SCIM Pinyin, Kotoeri, Hangul) is selected

@@ -373,15 +373,14 @@ fn run_uia_observation_loop(
                     let front_changed = frontmost_process_info()
                         .map(|(p, _)| p != target_pid)
                         .unwrap_or(false);
-                    let focus_moved = if front_changed {
-                        true
-                    } else if let Ok(current_el) = unsafe { uia.GetFocusedElement() } {
-                        !unsafe { uia.CompareElements(&watched, &current_el) }
-                            .map(|b| b.as_bool())
-                            .unwrap_or(true)
-                    } else {
-                        false
-                    };
+                    let focus_moved = front_changed
+                        || unsafe { uia.GetFocusedElement() }
+                            .ok()
+                            .is_some_and(|current_el| {
+                                !unsafe { uia.CompareElements(&watched, &current_el) }
+                                    .map(|b| b.as_bool())
+                                    .unwrap_or(true)
+                            });
                     if focus_moved {
                         poll_once(&mut last_observed, &mut last_non_empty, &mut quiet_deadline);
                         break Some(EditEndReason::FocusChanged);

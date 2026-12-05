@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
 description = "Ephemeral child ASR worker binary communicating via stdin/stdout NDJSON"
 
 [dependencies]

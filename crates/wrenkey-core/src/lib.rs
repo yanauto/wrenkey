@@ -9,12 +9,29 @@ pub mod refiner;
 pub mod streaming;
 pub mod traits;
 
-pub use config::{HardwareTier, HotkeyBinding, RefinerBackendPreference, WrenKeyConfig, WrenKeyConstants};
+pub use asr::AsrWorkerManager;
+pub use config::{
+    HardwareTier, HotkeyBinding, RefinerBackendPreference, WrenKeyConfig, WrenKeyConstants,
+};
+pub use evolution::{EditAnchorAndFilter, SqliteEvolutionEngine, SqliteEvolutionStore};
 pub use memory::{
     current_process_memory, detect_hardware_profile, process_memory, recommend_hardware_tier,
     resolve_hardware_tier, total_phys_footprint_bytes,
 };
+pub use model_hub::{
+    default_model_catalog, detect_installed_models, detect_local_model, download_model,
+    recommended_models, recommended_models_for_tier, verify_file_sha256, verify_gguf_header,
+    ModelDownloader,
+};
 pub use models::*;
+pub use phonetics::{DefaultMultilingualPhoneticMatcher, DefaultPhoneticMatcher};
+pub use refiner::{
+    HybridTextRefiner, LlamaServerBackend, OllamaLoopbackBackend, RefinerLLMBackend,
+    RuleOnlyFallbackRefiner, RuleOnlyRefiner, SpokenTextRefiner,
+};
+pub use streaming::{
+    split_utf16_safe_chunks, LookbackSegmenter, LookbackSegmenterConfig, StreamingTextSession,
+};
 pub use traits::*;
 
 #[cfg(test)]
@@ -107,15 +124,8 @@ mod tests {
 
     #[test]
     fn evolution_models_roundtrip_json() {
-        let anchor = InsertionAnchor::new(
-            "io.wrenkey.editor",
-            "hello ",
-            "",
-            6,
-            "都包",
-            "都包",
-            "都包",
-        );
+        let anchor =
+            InsertionAnchor::new("io.wrenkey.editor", "hello ", "", 6, "都包", "都包", "都包");
         let session = ObservedEditSession {
             anchor,
             final_observed_text: "hello 豆包".to_string(),
@@ -146,10 +156,25 @@ mod tests {
         assert!(profile.total_ram_bytes > 0);
 
         let gib = 1024_u64 * 1024 * 1024;
-        assert_eq!(recommend_hardware_tier(32 * gib, GpuBackend::Metal), HardwareTier::Full);
-        assert_eq!(recommend_hardware_tier(12 * gib, GpuBackend::Cuda), HardwareTier::Balanced);
-        assert_eq!(recommend_hardware_tier(8 * gib, GpuBackend::CpuOnly), HardwareTier::Lite);
-        assert_eq!(resolve_hardware_tier(HardwareTier::Auto, &profile), profile.recommended_tier);
-        assert_eq!(resolve_hardware_tier(HardwareTier::Lite, &profile), HardwareTier::Lite);
+        assert_eq!(
+            recommend_hardware_tier(32 * gib, GpuBackend::Metal),
+            HardwareTier::Full
+        );
+        assert_eq!(
+            recommend_hardware_tier(12 * gib, GpuBackend::Cuda),
+            HardwareTier::Balanced
+        );
+        assert_eq!(
+            recommend_hardware_tier(8 * gib, GpuBackend::CpuOnly),
+            HardwareTier::Lite
+        );
+        assert_eq!(
+            resolve_hardware_tier(HardwareTier::Auto, &profile),
+            profile.recommended_tier
+        );
+        assert_eq!(
+            resolve_hardware_tier(HardwareTier::Lite, &profile),
+            HardwareTier::Lite
+        );
     }
 }

@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.1.0)"
+        required: false
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish-tauri:
+    name: Package ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+          - platform: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Build frontend
+        shell: bash
+        run: |
+          pnpm --dir ui install --frozen-lockfile || pnpm --dir ui install
+          pnpm --dir ui build
+
+      - name: Fetch native runtime dependencies (macOS arm64 Metal)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x scripts/fetch-runtime-deps.sh
+          ./scripts/fetch-runtime-deps.sh --with-llama
+
+      - name: Fetch native runtime dependencies (Windows x64 Vulkan/CPU)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./scripts/fetch-runtime-deps.ps1 -WithLlama
+
+      - name: Build ASR child worker binary
+        shell: bash
+        run: cargo build --release --target ${{ matrix.target }} -p wrenkey-asr-worker
+
+      - name: Stage native binaries and runtime libraries
+        shell: bash
+        run: |
+          mkdir -p src-tauri/resources/runtime
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            cp -f "target/${{ matrix.target }}/release/wrenkey-asr-worker" src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/*.dylib src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/
+            if [ -f vendor/llama/llama-server ]; then
+              cp -f vendor/llama/llama-server src-tauri/resources/runtime/
+              cp -f vendor/llama/*.dylib src-tauri/resources/runtime/ 2>/dev/null || true
+            fi
+          else
+            cp -f "target/${{ matrix.target }}/release/wrenkey-asr-worker.exe" src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/*.dll src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/
+            if [ -f vendor/llama/llama-server.exe ]; then
+              cp -f vendor/llama/llama-server.exe src-tauri/resources/runtime/
+              cp -f vendor/llama/*.dll src-tauri/resources/runtime/ 2>/dev/null || true
+            fi
+          fi
+          ls -la src-tauri/resources/runtime
+
+      - name: Build and upload Tauri release bundle
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          releaseName: "WrenKey ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          releaseBody: |
+            ## WrenKey Desktop Release
+
+            - **macOS (Apple Silicon arm64)**: Download the `.dmg` installer (Metal accelerated).
+            - **Windows (x64)**: Download the `.msi` or `-setup.exe` installer (Vulkan / CPU).
+
+            On first launch, WrenKey guides you through downloading verified local GGUF models (`Qwen3-ASR` + `Qwen3.5-4B`). After setup completes, runtime dictation and self-evolution execute **100% offline** with zero telemetry.
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }}

@@ -13,7 +13,7 @@ edition = "2021"
 rust-version = "1.80"
 license = "MIT"
 authors = ["WrenKey Contributors"]
-repository = "https://github.com/wrenkey/wrenkey"
+repository = "https://github.com/yanauto/wrenkey"
 
 [workspace.dependencies]
 wrenkey-core = { path = "crates/wrenkey-core" }

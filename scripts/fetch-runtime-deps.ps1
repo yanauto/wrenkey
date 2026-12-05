@@ -99,11 +99,20 @@ if ($WithLlama) {
         }
 
         Write-Host "[fetch-runtime-deps] Resolving latest ggml-org/llama.cpp Windows release ($Backend)..."
-        $Release = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" -Headers $Headers
-        $Asset = $Release.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+        $Releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10" -Headers $Headers
+        $Asset = $null
+        foreach ($Rel in $Releases) {
+            if (-not $Rel.assets) { continue }
+            $Asset = $Rel.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+            if ($Asset) { break }
+        }
         if (-not $Asset) {
             # Fallback to CPU x64 build if GPU variant name changed
-            $Asset = $Release.assets | Where-Object { $_.name -match "bin-win-cpu-x64\.zip$" } | Select-Object -First 1
+            foreach ($Rel in $Releases) {
+                if (-not $Rel.assets) { continue }
+                $Asset = $Rel.assets | Where-Object { $_.name -match "bin-win-cpu-x64\.zip$" } | Select-Object -First 1
+                if ($Asset) { break }
+            }
         }
         if (-not $Asset) {
             throw "Could not locate a matching Windows x64 llama.cpp release asset."

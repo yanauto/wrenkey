@@ -86,25 +86,26 @@ jobs:
       - name: Stage native binaries and runtime libraries
         shell: bash
         run: |
-          mkdir -p src-tauri/resources/runtime
+          rm -rf src-tauri/resources/runtime
+          mkdir -p src-tauri/resources/runtime/transcribe src-tauri/resources/runtime/llama
           if [ "${{ runner.os }}" = "macOS" ]; then
             cp -f "target/${{ matrix.target }}/release/wrenkey-asr-worker" src-tauri/resources/runtime/
-            cp -f vendor/transcribe/lib/*.dylib src-tauri/resources/runtime/
-            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/*.dylib src-tauri/resources/runtime/transcribe/
+            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/transcribe/
             if [ -f vendor/llama/llama-server ]; then
-              cp -f vendor/llama/llama-server src-tauri/resources/runtime/
-              cp -f vendor/llama/*.dylib src-tauri/resources/runtime/ 2>/dev/null || true
+              cp -f vendor/llama/llama-server src-tauri/resources/runtime/llama/
+              cp -a vendor/llama/*.dylib src-tauri/resources/runtime/llama/ 2>/dev/null || true
             fi
           else
             cp -f "target/${{ matrix.target }}/release/wrenkey-asr-worker.exe" src-tauri/resources/runtime/
-            cp -f vendor/transcribe/lib/*.dll src-tauri/resources/runtime/
-            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/
+            cp -f vendor/transcribe/lib/*.dll src-tauri/resources/runtime/transcribe/
+            cp -f vendor/transcribe/lib/contract.json src-tauri/resources/runtime/transcribe/
             if [ -f vendor/llama/llama-server.exe ]; then
-              cp -f vendor/llama/llama-server.exe src-tauri/resources/runtime/
-              cp -f vendor/llama/*.dll src-tauri/resources/runtime/ 2>/dev/null || true
+              cp -f vendor/llama/llama-server.exe src-tauri/resources/runtime/llama/
+              cp -f vendor/llama/*.dll src-tauri/resources/runtime/llama/ 2>/dev/null || true
             fi
           fi
-          ls -la src-tauri/resources/runtime
+          find src-tauri/resources/runtime -maxdepth 2 -ls
 
       - name: Build and upload Tauri release bundle
         uses: tauri-apps/tauri-action@v0
@@ -122,4 +123,18 @@ jobs:
             On first launch, WrenKey guides you through downloading verified local GGUF models (`Qwen3-ASR` + `Qwen3.5-4B`). After setup completes, runtime dictation and self-evolution execute **100% offline** with zero telemetry.
           releaseDraft: true
           prerelease: false
-          args: --target ${{ matrix.target }}
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: publish-tauri
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Finalize and publish draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: |
+          gh release edit "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --draft=false

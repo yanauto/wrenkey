@@ -187,16 +187,32 @@ pub fn resolve_sibling_llama_server(config: &WrenKeyConfig) -> Option<PathBuf> {
     }
     if let Ok(curr_exe) = std::env::current_exe() {
         if let Some(exe_dir) = curr_exe.parent() {
+            candidates.push(exe_dir.join("runtime").join("llama").join(exe_name));
+            candidates.push(
+                exe_dir
+                    .join("resources")
+                    .join("runtime")
+                    .join("llama")
+                    .join(exe_name),
+            );
             candidates.push(exe_dir.join(exe_name));
             candidates.push(exe_dir.join("runtime").join(exe_name));
             candidates.push(exe_dir.join("resources").join("runtime").join(exe_name));
             if let Some(parent) = exe_dir.parent() {
+                candidates.push(
+                    parent
+                        .join("Resources")
+                        .join("runtime")
+                        .join("llama")
+                        .join(exe_name),
+                );
                 candidates.push(parent.join("Resources").join("runtime").join(exe_name));
             }
         }
     }
     if let Ok(cwd) = std::env::current_dir() {
         candidates.push(cwd.join("vendor/llama").join(exe_name));
+        candidates.push(cwd.join("src-tauri/resources/runtime/llama").join(exe_name));
         candidates.push(cwd.join("src-tauri/resources/runtime").join(exe_name));
     }
 
@@ -261,9 +277,12 @@ pub fn build_effective_runtime_config(saved: &WrenKeyConfig, base_dir: &Path) ->
     if let Ok(curr_exe) = std::env::current_exe() {
         if let Some(exe_dir) = curr_exe.parent() {
             if let Some(parent) = exe_dir.parent() {
+                lib_dirs.push(parent.join("Resources").join("runtime").join("transcribe"));
                 lib_dirs.push(parent.join("Resources").join("runtime"));
                 lib_dirs.push(parent.join("Frameworks"));
             }
+            lib_dirs.push(exe_dir.join("runtime").join("transcribe"));
+            lib_dirs.push(exe_dir.join("resources").join("runtime").join("transcribe"));
             lib_dirs.push(exe_dir.join("resources").join("runtime"));
             lib_dirs.push(exe_dir.join("runtime"));
             lib_dirs.push(exe_dir.to_path_buf());

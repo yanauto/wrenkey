@@ -178,8 +178,20 @@ fetch_llama() {
   echo "[fetch-runtime-deps] Resolving latest ggml-org/llama.cpp release (${llama_arch})..."
   local asset_url
   asset_url="$(
-    curl -fsSL "${auth_args[@]}" "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" \
-      | python3 -c "import json,sys; data=json.load(sys.stdin); suffix='${llama_arch}'; urls=[a['browser_download_url'] for a in data.get('assets',[]) if suffix in a['name'] and (a['name'].endswith('.tar.gz') or a['name'].endswith('.zip'))]; print(urls[0] if urls else '')"
+    curl -fsSL "${auth_args[@]}" "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10" \
+      | python3 -c "import json,sys
+releases=json.load(sys.stdin)
+suffix='bin-${llama_arch}'
+url=''
+for rel in releases if isinstance(releases, list) else []:
+    for a in rel.get('assets', []):
+        name=a.get('name', '')
+        if suffix in name and (name.endswith('.tar.gz') or name.endswith('.zip')):
+            url=a.get('browser_download_url', '')
+            break
+    if url:
+        break
+print(url)"
   )"
 
   if [[ -z "${asset_url}" ]]; then
@@ -212,7 +224,7 @@ fetch_llama() {
   bin_dir="$(dirname "${server_bin}")"
   cp -f "${server_bin}" "${LLAMA_DIR}/llama-server"
   chmod +x "${LLAMA_DIR}/llama-server"
-  find "${bin_dir}" -maxdepth 1 -type f -name "*.dylib" -exec cp -f {} "${LLAMA_DIR}/" \;
+  find "${bin_dir}" -maxdepth 1 \( -type f -o -type l \) -name "*.dylib" -exec cp -a {} "${LLAMA_DIR}/" \;
   echo "[fetch-runtime-deps] Installed llama-server into ${LLAMA_DIR}"
 }
 

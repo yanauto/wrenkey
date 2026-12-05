@@ -140,6 +140,7 @@ struct TranscribeApi {
     _abi_struct_size: FnAbiStructSize,
     _log_set: FnLogSet,
     _init_backends_default: FnInitBackendsDefault,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     backend_available: FnBackendAvailable,
     model_load_params_init: FnModelLoadParamsInit,
     model_load_file: FnModelLoadFile,

@@ -684,19 +684,26 @@ fn build_click_and_silence_pcm() -> Vec<f32> {
     pcm
 }
 
-fn prepare_probe_audio_pcm(mock: bool, temp_dir: &Path) -> Vec<f32> {
-    if !mock {
-        #[cfg(target_os = "macos")]
-        if let Some(speech) = try_synthesize_macos_speech_pcm(temp_dir) {
-            return speech;
-        }
-        #[cfg(not(target_os = "macos"))]
-        let _ = temp_dir;
-    }
+fn sustained_probe_tone_pcm() -> Vec<f32> {
     // 1.0s sustained 440 Hz tone at 16 kHz triggers streaming & decode cleanly.
     (0..16_000)
         .map(|i| (std::f32::consts::TAU * 440.0 * i as f32 / 16_000.0).sin() * 0.18)
         .collect()
+}
+
+#[cfg(target_os = "macos")]
+fn prepare_probe_audio_pcm(mock: bool, temp_dir: &Path) -> Vec<f32> {
+    if !mock {
+        if let Some(speech) = try_synthesize_macos_speech_pcm(temp_dir) {
+            return speech;
+        }
+    }
+    sustained_probe_tone_pcm()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn prepare_probe_audio_pcm(_mock: bool, _temp_dir: &Path) -> Vec<f32> {
+    sustained_probe_tone_pcm()
 }
 
 #[cfg(target_os = "macos")]

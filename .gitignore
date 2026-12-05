@@ -1,0 +1,22 @@
+# Rust
+target/
+
+# Node / UI
+node_modules/
+ui/dist/
+
+# Tauri generated artifacts
+src-tauri/gen/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+# Runtime data, databases, sockets, models, vendored native libs
+*.db
+*.db-shm
+*.db-wal
+*.db*
+*.sock
+models/
+vendor/

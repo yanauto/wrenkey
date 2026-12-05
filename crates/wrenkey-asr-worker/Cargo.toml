@@ -1,0 +1,15 @@
+[package]
+name = "wrenkey-asr-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Ephemeral child ASR worker binary communicating via stdin/stdout NDJSON"
+
+[dependencies]
+base64.workspace = true
+libloading.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wrenkey-core.workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "wrenkey-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Shared cross-platform core models, config, traits, self-evolution engine, and local inference orchestration for WrenKey"
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+directories.workspace = true
+pinyin.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sysinfo.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+unicode-segmentation.workspace = true
+ureq.workspace = true
+uuid.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
